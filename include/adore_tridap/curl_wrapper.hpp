@@ -23,7 +23,7 @@ namespace tridap
 {
 
 /**
- *  @brief A wrapper class for cURL to manage initialization and cleanup in a RAII manner.
+ *  @brief A wrapper class for cURL to manage initialization and cleanup in an RAII manner.
  *  @details This class encapsulates a cURL easy handle and manages its lifecycle. It also handles
  *           global initialization and cleanup of the cURL library if specified. The class provides
  *           methods to set common cURL options and a write callback for handling response data.

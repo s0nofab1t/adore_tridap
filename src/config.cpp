@@ -19,6 +19,7 @@ namespace adore
 namespace tridap
 {
 
+// Parameterized constructor that initializes the configuration from a JSON file
 Config::Config( const std::string& filename ) : 
   props( load_config( filename ) ),
   server_url( props[ "url" ] ),

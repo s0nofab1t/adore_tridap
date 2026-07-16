@@ -18,8 +18,9 @@ namespace adore
 namespace tridap
 {
 
+// Parameterized constructor that initializes the configuration from a JSON file
 ConfigMapDownloader::ConfigMapDownloader( const std::string& filename ) : 
-  tridap::Config( filename ),
+  Config( filename ),
   layer_name_reference_lines( props[ "reference_lines" ] ),
   layer_name_lane_borders( props[ "laneborders" ] ),
   reference_line_filename( props[ "output" ].get<std::string>() + ".rjson" ),

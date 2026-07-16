@@ -1,3 +1,16 @@
+/********************************************************************************
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ ********************************************************************************/
+ 
 #include <iostream>
 #include <chrono>
 #include <iomanip>
@@ -16,7 +29,7 @@ Nowcast::Nowcast( const ConfigNowcast& cfg, const std::string& file_cache_path )
 {
   nowcast_cache.set_debug_mode( debug_mode );
   nowcast_cache.set_up_file_cache_path( file_cache_path );
-  curl_wrapper = tridap::CurlWrapper::make( false, false, debug_mode );
+  curl_wrapper = CurlWrapper::make( false, false, debug_mode );
   if( curl_wrapper )
   {
     curl_wrapper->set_general_options( cfg.username, cfg.password );
@@ -34,7 +47,7 @@ Nowcast::Nowcast( const std::string& server_url, const std::string& username, co
   nowcast_cache.set_debug_mode( debug_mode );
   nowcast_cache.set_up_file_cache_path( file_cache_path );
 
-  curl_wrapper = tridap::CurlWrapper::make( curl_global_init, curl_global_cleanup, debug_mode );
+  curl_wrapper = CurlWrapper::make( curl_global_init, curl_global_cleanup, debug_mode );
   if( curl_wrapper )
   {
     curl_wrapper->set_general_options( username, password );

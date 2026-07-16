@@ -37,7 +37,7 @@ MapDownloader::MapDownloader( const ConfigMapDownloader& cfg, const std::string&
 // Parameterized constructor for MapDownloader
 MapDownloader::MapDownloader( const std::string& server_url, const std::string& username, 
   const std::string& password, const std::string& project_name, const std::string& srs_name, 
-  const tridap::BoundingBox& bounding_box, const std::string& file_cache_path, const bool curl_global_init, 
+  const BoundingBox& bounding_box, const std::string& file_cache_path, const bool curl_global_init, 
   const bool curl_global_cleanup, const bool debug_mode ) : server_url( server_url ), project_name( project_name ), 
   srs_name( srs_name ), bounding_box( bounding_box ), debug_mode( debug_mode )
 {

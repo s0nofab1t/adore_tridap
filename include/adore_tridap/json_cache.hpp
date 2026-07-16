@@ -241,7 +241,7 @@ public:
         << "cache.entry_" << entry_count << ".json" << std::endl;
       std::cout << "JsonCache::put: Disk cache size: " << disk_cache.Size() << std::endl;
     }
-    tridap::JsonFileHelpers::save( value, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ ) 
+    JsonFileHelpers::save( value, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ ) 
       + ".json", "JsonCache::put" );
   }
 
@@ -298,7 +298,7 @@ public:
       std::string filename = my_file_cache_path + "cache.entry_" + std::to_string( *disk_pair.first ) + ".json";
       std::shared_ptr<nlohmann::json> json_data_ptr = std::make_shared<nlohmann::json>();
       // Load the JSON data from the file
-      tridap::JsonFileHelpers::load( filename, *json_data_ptr, "JsonCache::try_get" );
+      JsonFileHelpers::load( filename, *json_data_ptr, "JsonCache::try_get" );
       // Insert item back into RAM cache
       ram_cache.Put( key, *json_data_ptr );
       return json_data_ptr;
@@ -381,7 +381,7 @@ private:
       std::cout << "JsonCache::on_erase_callback_for_ram_cache: Saving entry to disk cache at " << my_file_cache_path
         << "cache.entry_" << entry_count << ".json" << std::endl;
     }
-    tridap::JsonFileHelpers::save( *value_handle, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ )
+    JsonFileHelpers::save( *value_handle, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ )
       + ".json", "JsonCache::on_erase_callback_for_ram_cache" );
   }
 

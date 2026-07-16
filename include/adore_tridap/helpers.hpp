@@ -41,7 +41,7 @@ std::string module_name( const char* path )
   return full_path;
 }
 
-/** @brief Modifies a filename by replacing the last dot with an underscore and appending a new end withsuffix
+/** @brief Modifies a filename by replacing the last dot with an underscore and appending a new end with suffix
  * @param filename The original filename
  * @param new_end_with_suffix The new end with suffix to append
  * @return The modified filename

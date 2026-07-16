@@ -167,7 +167,8 @@ CurlWrapper::set_url( const std::string& url )
 }
 
 // Performs the cURL request and returns a CURLcode indicating the result of the perform operation
-CURLcode CurlWrapper::perform() 
+CURLcode 
+CurlWrapper::perform() 
 {
   CURLcode ret = curl_easy_perform( curl );
   if( ret != CURLE_OK )

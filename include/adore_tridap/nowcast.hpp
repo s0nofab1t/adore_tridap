@@ -74,15 +74,15 @@ private:
 
   double pull_result();
   
-  std::unique_ptr<tridap::CurlWrapper> curl_wrapper;
+  std::unique_ptr<CurlWrapper> curl_wrapper;
   const std::string server_url;
   const std::string project_name;
   const std::string layer_name_nowcast;
   const std::string srs_name;
-  const tridap::BoundingBox bounding_box;
+  const BoundingBox bounding_box;
   const bool debug_mode; // Flag to enable or disable debug mode
   nlohmann::json json_data;
-  tridap::JsonCache nowcast_cache; // Instance of JsonCache for caching nowcast data
+  JsonCache nowcast_cache; // Instance of JsonCache for caching nowcast data
 };
 
 } // namespace tridap
