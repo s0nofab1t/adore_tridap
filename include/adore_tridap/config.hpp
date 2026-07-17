@@ -22,7 +22,7 @@ namespace tridap
 {
 
 /**
- * @brief Class to handle the configuration for the nowcast, stored in a JSON file 
+ * @brief Class to handle the basic configuration required for a WFS access, stored in a JSON file 
  */
 class Config
 {
