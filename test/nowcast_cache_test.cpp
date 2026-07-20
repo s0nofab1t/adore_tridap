@@ -47,7 +47,8 @@ using namespace adore::tridap;
 // Tests focus on verifying that the caching mechanism correctly saves and loads nowcast data, 
 // and that the loaded nowcast data is consistent with expectations
 // For test programs actually querying from a server, see directory adore/adore_test_programs/adore_tridap_test
-// The executables of the tests in the aforementioned directory can be found in .colcon_workspace/install/adore_tridap_test/bin
+// The executables of the tests in the aforementioned directory can be found in 
+// adore/ros2_workspace/install/adore_tridap_test/bin
 class NowcastCacheTest : public testing::Test 
 {
   protected:

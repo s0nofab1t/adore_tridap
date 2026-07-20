@@ -106,7 +106,7 @@ Nowcast::query( const std::string& layer_name, const std::string& time ) {
     }
     return pull_result(); // Extract the thunderstorm probability from the JSON data
   }
-  // Loading a nowcast as JSON from a WFS (Web Feature Service) server
+  // Loading a nowcast as JSON from a WMS (Web Map Service) server
   // Using cURL to perform the HTTP request and retrieve the JSON data
   if( curl_wrapper ) 
   {

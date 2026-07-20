@@ -23,11 +23,11 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
 ### Bounding Box Representation
 **File:** `bounding_box.hpp`
 - Defines a rectangular geographical border, known as a bounding box, together with the used spatial reference system (SRS).
-- Provides methods for a sanity check on the provided coordinates to ensure they form a valid bounding box, and for textual representation as required in a typical WFS query.
+- Provides methods for a sanity check on the provided coordinates to ensure they form a valid bounding box, and for textual representation as required in a typical WFS/WMS query.
 
 ### Configuration
 **Files:** `config.hpp`, `config_map_downloader.hpp`, `config_nowcast.hpp`
-- Implements the basic configuration required for a WFS access, stored in a JSON file. Based on that, configurations for the download of maps and for querying the nowcast service are implemented.
+- Implements the basic configuration required for a WFS/WMS access, stored in a JSON file. Based on that, configurations for the download of maps and for querying the nowcast service are implemented.
 
 ### cURL Wrapper
 **File:** `curl_wrapper.hpp`
