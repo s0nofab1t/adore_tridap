@@ -13,8 +13,10 @@
 
 #pragma once
 #include <string>
-#include <nlohmann/json.hpp>
+
 #include "adore_tridap/config.hpp"
+
+#include <nlohmann/json.hpp>
 
 namespace adore
 {
@@ -22,7 +24,7 @@ namespace tridap
 {
 
 /**
- * @brief Class to handle the configuration for the map downloader, stored in a JSON file 
+ * @brief Class to handle the configuration for the map downloader, stored in a JSON file
  */
 class ConfigMapDownloader : public Config
 {

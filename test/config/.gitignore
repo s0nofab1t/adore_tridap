@@ -1,0 +1,4 @@
+/*_config_[1-9].json
+#Should do for now. If we need more than 9 configs, we can change this to a more general regex, e.g.:
+#/*_config_[1-9][0-9].json
+#/*_config_100.json

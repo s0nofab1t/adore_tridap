@@ -11,9 +11,10 @@
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
 
-#include <mutex>
-#include <iostream>
 #include "adore_tridap/curl_wrapper.hpp"
+
+#include <iostream>
+#include <mutex>
 
 namespace adore
 {
@@ -21,33 +22,30 @@ namespace tridap
 {
 
 // Static factory method to create a CurlWrapper instance with optional global initialization and cleanup
-std::unique_ptr<CurlWrapper> 
-CurlWrapper::make( const bool global_init, const bool global_cleanup, const bool debug_mode ) 
+std::unique_ptr<CurlWrapper>
+CurlWrapper::make( const bool global_init, const bool global_cleanup, const bool debug_mode )
 {
   if( global_init )
   {
     static std::once_flag once_flag;
-    std::call_once( once_flag, 
-      [ debug_mode ]()
+    std::call_once( once_flag, [debug_mode]() {
+      if( debug_mode )
       {
-        if( debug_mode )
+        std::cout << "CurlWrapper::make: Performing one time global curl initialization..." << std::endl;
+      }
+      auto result = curl_global_init( CURL_GLOBAL_DEFAULT );
+      if( debug_mode )
+      {
+        if( result == CURLE_OK )
         {
-          std::cout << "CurlWrapper::make: Performing one time global curl initialization..." << std::endl;
+          std::cout << "CurlWrapper::make: Global curl initialization done." << std::endl;
         }
-        auto result = curl_global_init( CURL_GLOBAL_DEFAULT );
-        if( debug_mode )
+        else
         {
-          if( result == CURLE_OK )
-          {
-            std::cout << "CurlWrapper::make: Global curl initialization done." << std::endl;
-          }
-          else
-          {
-            std::cerr << "CurlWrapper::make: Global curl initialization failed: " 
-              + std::string( curl_easy_strerror( result ) ) << std::endl;
-          }
+          std::cerr << "CurlWrapper::make: Global curl initialization failed: " + std::string( curl_easy_strerror( result ) ) << std::endl;
         }
-      } );
+      }
+    } );
   }
   if( debug_mode )
   {
@@ -58,11 +56,11 @@ CurlWrapper::make( const bool global_init, const bool global_cleanup, const bool
   {
     if( curl )
     {
-      std::cout << "CurlWrapper::make: curl instance created." <<  std::endl;
+      std::cout << "CurlWrapper::make: curl instance created." << std::endl;
     }
     else
     {
-      std::cerr << "CurlWrapper::make: Failed to create curl instance." <<  std::endl;
+      std::cerr << "CurlWrapper::make: Failed to create curl instance." << std::endl;
     }
   }
   if( !curl )
@@ -72,9 +70,9 @@ CurlWrapper::make( const bool global_init, const bool global_cleanup, const bool
   return std::unique_ptr<CurlWrapper>( new CurlWrapper( curl, global_cleanup, debug_mode ) );
 }
 
-// Destructor for CurlWrapper that cleans up the cURL easy handle and performs global cleanup 
+// Destructor for CurlWrapper that cleans up the cURL easy handle and performs global cleanup
 // if specified
-CurlWrapper::~CurlWrapper() 
+CurlWrapper::~CurlWrapper()
 {
   if( curl )
   {
@@ -103,7 +101,7 @@ CurlWrapper::~CurlWrapper()
 }
 
 // Static cURL write callback function that returns the number of bytes written
-size_t 
+size_t
 CurlWrapper::write_callback( char* ptr, size_t size, size_t nmemb, void* userdata )
 {
   // Cast userdata to std::string pointer and append the received data
@@ -111,77 +109,144 @@ CurlWrapper::write_callback( char* ptr, size_t size, size_t nmemb, void* userdat
   return size * nmemb;
 }
 
-// Sets general cURL options including authentication and write callback and returns 
+// Sets general cURL options including authentication and write callback and returns
 // a CURLcode indicating the result of setting options
-CURLcode 
-CurlWrapper::set_general_options( const std::string& username, const std::string& password ) 
+CURLcode
+CurlWrapper::set_general_options( const std::string& username, const std::string& password, long timeout_s )
 {
   CURLcode ret = curl_easy_setopt( curl, CURLOPT_WRITEFUNCTION, CurlWrapper::write_callback );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::set_general_options: Failed to set write callback: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::set_general_options: Failed to set write callback: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
     return ret;
   }
   ret = curl_easy_setopt( curl, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::set_general_options: Failed to set user agent: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::set_general_options: Failed to set user agent: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
     return ret;
   }
   ret = curl_easy_setopt( curl, CURLOPT_USERNAME, username.c_str() );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::set_general_options: Failed to set username: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::set_general_options: Failed to set username: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
     return ret;
   }
   ret = curl_easy_setopt( curl, CURLOPT_PASSWORD, password.c_str() );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::set_general_options: Failed to set password: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::set_general_options: Failed to set password: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
     return ret;
   }
   ret = curl_easy_setopt( curl, CURLOPT_WRITEDATA, &read_buffer );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::set_general_options: Failed to set write data: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::set_general_options: Failed to set write data: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
+  }
+  ret = curl_easy_setopt( curl, CURLOPT_CONNECTTIMEOUT, 5L );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set timeout for connecting: " + std::string( curl_easy_strerror( ret ) )
+              << std::endl;
+  }
+  ret = curl_easy_setopt( curl, CURLOPT_TIMEOUT, timeout_s );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set timeout for whole request: " + std::string( curl_easy_strerror( ret ) )
+              << std::endl;
+  }
+  return ret;
+}
+
+// Sets general cURL options like the write callback, assuming that no authentication is necessary, and returns
+// a CURLcode indicating the result of setting options
+CURLcode
+CurlWrapper::set_general_options( long timeout_s )
+{
+  CURLcode ret = curl_easy_setopt( curl, CURLOPT_WRITEFUNCTION, CurlWrapper::write_callback );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set write callback: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    return ret;
+  }
+  ret = curl_easy_setopt( curl, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set user agent: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    return ret;
+  }
+  ret = curl_easy_setopt( curl, CURLOPT_WRITEDATA, &read_buffer );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set write data: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
+  }
+  ret = curl_easy_setopt( curl, CURLOPT_CONNECTTIMEOUT, 5L );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set timeout for connecting: " + std::string( curl_easy_strerror( ret ) )
+              << std::endl;
+  }
+  ret = curl_easy_setopt( curl, CURLOPT_TIMEOUT, timeout_s );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_general_options: Failed to set timeout for whole request: " + std::string( curl_easy_strerror( ret ) )
+              << std::endl;
+  }
+  return ret;
+}
+
+// Sets the timeout for whole request, and returns a CURLcode indicating the result of setting options
+CURLcode
+CurlWrapper::set_timeout( long timeout_s )
+{
+  CURLcode ret = curl_easy_setopt( curl, CURLOPT_TIMEOUT, timeout_s );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::set_timeout: Failed to set timeout for whole request: " + std::string( curl_easy_strerror( ret ) )
+              << std::endl;
   }
   return ret;
 }
 
 // Sets the URL for the cURL request and returns a CURLcode indicating the result of setting the URL
-CURLcode 
-CurlWrapper::set_url( const std::string& url ) 
+CURLcode
+CurlWrapper::set_url( const std::string& url )
 {
   CURLcode ret = curl_easy_setopt( curl, CURLOPT_URL, url.c_str() );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::set_url: Failed to set URL: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::set_url: Failed to set URL: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
+  }
+  return ret;
+}
+
+// Gets the response code for the last cURL request
+CURLcode
+CurlWrapper::response_code( long& http_code )
+{
+  CURLcode ret = curl_easy_getinfo( curl, CURLINFO_RESPONSE_CODE, &http_code );
+  if( ret != CURLE_OK )
+  {
+    std::cerr << "CurlWrapper::response_code: cURL error: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
   }
   return ret;
 }
 
 // Performs the cURL request and returns a CURLcode indicating the result of the perform operation
-CURLcode 
-CurlWrapper::perform() 
+CURLcode
+CurlWrapper::perform()
 {
   CURLcode ret = curl_easy_perform( curl );
   if( ret != CURLE_OK )
   {
-    std::cerr << "CurlWrapper::perform: cURL error: " 
-      + std::string( curl_easy_strerror( ret ) ) << std::endl;
+    std::cerr << "CurlWrapper::perform: cURL error: " + std::string( curl_easy_strerror( ret ) ) << std::endl;
   }
   return ret;
 }
 
 // Downloads data from the specified URL using cURL and returns a CURLcode indicating the result of the operation
-CURLcode 
-CurlWrapper::download( const std::string& url ) 
+CURLcode
+CurlWrapper::download( const std::string& url )
 {
   CURLcode ret = set_url( url );
   if( ret != CURLE_OK )
@@ -204,8 +269,11 @@ CurlWrapper::download( const std::string& url )
 }
 
 // The constructor is private to enforce the use of the static factory method for creating instances of CurlWrapper
-CurlWrapper::CurlWrapper( CURL* curl, const bool global_cleanup, const bool debug_mode ) : 
-    curl( curl ), global_cleanup( global_cleanup ), debug_mode( debug_mode ) {}
+CurlWrapper::CurlWrapper( CURL* curl, const bool global_cleanup, const bool debug_mode ) :
+  curl( curl ),
+  global_cleanup( global_cleanup ),
+  debug_mode( debug_mode )
+{}
 
 } // namespace tridap
 } // namespace adore

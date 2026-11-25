@@ -19,14 +19,14 @@ namespace adore
 {
 namespace tridap
 {
-  
+
 /**
  * @brief Class representing a bounding box for spatial queries
  */
 class BoundingBox
 {
 public:
- 
+
   /** @brief Parameterized constructor for BoundingBox: takes min and max latitude and longitude, and a coordinate reference system (CRS)
    * @param[in] min_lat Minimum latitude of the bounding box
    * @param[in] min_lon Minimum longitude of the bounding box
@@ -43,19 +43,43 @@ public:
    * @details The constructor performs a sanity check on the provided coordinates to ensure they form a valid bounding box.
    */
   BoundingBox( const std::vector<double>& coords, const std::string& crs );
-    
+
   // Getters for the bounding box coordinates and CRS
-  inline const double get_min_lat() const { return min_lat; }
-  inline const double get_min_lon() const { return min_lon; }
-  inline const double get_max_lat() const { return max_lat; }
-  inline const double get_max_lon() const { return max_lon; }
-  inline const std::string& get_crs() const { return crs; }
+  inline const double
+  get_min_lat() const
+  {
+    return min_lat;
+  }
+
+  inline const double
+  get_min_lon() const
+  {
+    return min_lon;
+  }
+
+  inline const double
+  get_max_lat() const
+  {
+    return max_lat;
+  }
+
+  inline const double
+  get_max_lon() const
+  {
+    return max_lon;
+  }
+
+  inline const std::string&
+  get_crs() const
+  {
+    return crs;
+  }
 
   /** @brief Convert the bounding box to a string representation
    * @details The string representation is formatted for use in query parameters,
    *          excluding the "bbox=" prefix.
    */
-  std::string to_string() const; 
+  std::string to_string() const;
 
   /** @brief Convert the bounding box to a query string format
    */
@@ -63,7 +87,7 @@ public:
 
 private:
 
- /** @brief Checks a bounding box given as four coordinates for sanity and returns a BoundingBox object
+  /** @brief Checks a bounding box given as four coordinates for sanity and returns a BoundingBox object
    * @details First coordinate pair for lower left corner, second coordinate pair for upper right corner
    * @details Validates the provided coordinates and constructs a BoundingBox object
    * @note The \ref target_srs parameter is used to set the coordinate reference system of the bounding box
@@ -71,8 +95,7 @@ private:
    * @param[in] target_srs The target spatial reference system
    * @return A BoundingBox object representing the parsed bounding box
    */
-  static void sanity_check_bounding_box( const std::vector<double>& coords, 
-    const std::string& target_srs );
+  static void sanity_check_bounding_box( const std::vector<double>& coords, const std::string& target_srs );
 
   // Coordinates for the bounding box and the coordinate reference system (CRS)
   // The coordinates are in the order: min_lat, min_lon, max_lat, max_lon
@@ -81,11 +104,11 @@ private:
   // or to specify the area of interest for map loading operations
   // The coordinates are typically in decimal degrees for geographic coordinates
   // or in meters for projected coordinates, depending on the CRS used
-  const double min_lat;
-  const double min_lon;
-  const double max_lat;
-  const double max_lon;
-  const std::string crs; // Coordinate Reference System
+  const double         min_lat;
+  const double         min_lon;
+  const double         max_lat;
+  const double         max_lon;
+  const std::string    crs; // Coordinate Reference System
   constexpr static int precision = 6;
 };
 

@@ -12,14 +12,16 @@
  ********************************************************************************/
 
 #pragma once
-#include <string>
 #include <cstdio>
-#include <iostream>
-#include <fstream>
 #include <filesystem>
-#include "caches/lru_cache_policy.hpp"
-#include "adore_tridap/xcache.hpp"
+#include <fstream>
+#include <iostream>
+#include <string>
+
 #include "adore_tridap/json_file_helpers.hpp"
+#include "adore_tridap/xcache.hpp"
+
+#include "caches/lru_cache_policy.hpp"
 
 namespace adore
 {
@@ -27,10 +29,10 @@ namespace tridap
 {
 
 // Alias for an easy class typing
-template <typename Key, typename Value>
+template<typename Key, typename Value>
 using lru_cache_t = typename caches::fixed_sized_cache<Key, Value, caches::LRUCachePolicy>;
 
-template <typename Key, typename Value>
+template<typename Key, typename Value>
 using lru_xcache_t = typename caches::XCache<Key, Value, caches::LRUCachePolicy>;
 
 /**
@@ -40,10 +42,10 @@ using lru_xcache_t = typename caches::XCache<Key, Value, caches::LRUCachePolicy>
  *       corresponding to unique keys. The RAM cache holds the actual JSON data in memory for quick access.
  * @details The JsonCache class provides a two-level caching mechanism for JSON data, utilizing
  *          both RAM and disk storage. It employs LRU (Least Recently Used) cache policy for both
- *          levels of caching to optimize data retrieval and storage efficiency. Items evicted from RAM 
- *          cache will be inserted into disk cache and items on disk will be inserted back to 
- *          RAM cache upon lookup. Cache contents are saved to disk upon exit (by the destructor), 
- *          and reloaded for the next session (by the constructor). All of these transitions are transparent 
+ *          levels of caching to optimize data retrieval and storage efficiency. Items evicted from RAM
+ *          cache will be inserted into disk cache and items on disk will be inserted back to
+ *          RAM cache upon lookup. Cache contents are saved to disk upon exit (by the destructor),
+ *          and reloaded for the next session (by the constructor). All of these transitions are transparent
  *          to users.
  */
 class JsonCache
@@ -54,22 +56,22 @@ public:
    * @details This constructor initializes an empty JsonCache with default parameters
    * @note A directory for disk cache must be set up later using set_up_file_cache_path() before using the cache.
    */
-  JsonCache() : my_file_cache_path( "" ), ram_cache_size( 64 ), disk_cache_size( 256 ), entry_count( 0 ), 
-    on_final_clear( false ), is_active( true ), debug_mode( false ), 
+  JsonCache() :
+    my_file_cache_path( "" ),
+    ram_cache_size( 64 ),
+    disk_cache_size( 256 ),
+    entry_count( 0 ),
+    on_final_clear( false ),
+    is_active( true ),
+    debug_mode( false ),
     ram_cache( ram_cache_size, caches::LRUCachePolicy<std::string>(),
-      [this]( const std::string& key,
-        const lru_cache_t<std::string, nlohmann::json>::value_type& value_handle ) 
-      {
-        this->on_erase_callback_for_ram_cache( key, value_handle );
-      }),
+               [this]( const std::string& key, const lru_cache_t<std::string, nlohmann::json>::value_type& value_handle ) {
+                 this->on_erase_callback_for_ram_cache( key, value_handle );
+               } ),
     disk_cache( disk_cache_size, caches::LRUCachePolicy<std::string>(),
-      [this]( const std::string& key,
-        const lru_cache_t<std::string, int>::value_type& value_handle ) 
-      {
-        this->on_erase_callback_for_disk_cache( key, value_handle );
-      })
-  {
-  };
+                [this]( const std::string& key, const lru_cache_t<std::string, int>::value_type& value_handle ) {
+                  this->on_erase_callback_for_disk_cache( key, value_handle );
+                } ) {};
 
   /** @brief JsonCache constructor
    * @param[in] file_cache_path Path to the directory where disk cache files will be stored
@@ -78,23 +80,23 @@ public:
    * @param[in] active Boolean flag to activate or deactivate the cache
    * @param[in] debug_mode Boolean flag to enable or disable debug mode
    */
-   JsonCache( const std::string& file_cache_path, const std::size_t ram_cache_size = 64, 
-    const std::size_t disk_cache_size = 256, const bool active = true, const bool debug_mode = false ) :
-    my_file_cache_path( file_cache_path ), ram_cache_size( ram_cache_size ), 
-    disk_cache_size( disk_cache_size ), entry_count( 0 ), on_final_clear( false ), 
-    is_active( active ), debug_mode( debug_mode ),
+  JsonCache( const std::string& file_cache_path, const std::size_t ram_cache_size = 64, const std::size_t disk_cache_size = 256,
+             const bool active = true, const bool debug_mode = false ) :
+    my_file_cache_path( file_cache_path ),
+    ram_cache_size( ram_cache_size ),
+    disk_cache_size( disk_cache_size ),
+    entry_count( 0 ),
+    on_final_clear( false ),
+    is_active( active ),
+    debug_mode( debug_mode ),
     ram_cache( ram_cache_size, caches::LRUCachePolicy<std::string>(),
-      [this]( const std::string& key,
-        const lru_cache_t<std::string, nlohmann::json>::value_type& value_handle ) 
-      {
-        this->on_erase_callback_for_ram_cache( key, value_handle );
-      }),
+               [this]( const std::string& key, const lru_cache_t<std::string, nlohmann::json>::value_type& value_handle ) {
+                 this->on_erase_callback_for_ram_cache( key, value_handle );
+               } ),
     disk_cache( disk_cache_size, caches::LRUCachePolicy<std::string>(),
-      [this]( const std::string& key,
-        const lru_cache_t<std::string, int>::value_type& value_handle ) 
-      {
-        this->on_erase_callback_for_disk_cache( key, value_handle );
-      })
+                [this]( const std::string& key, const lru_cache_t<std::string, int>::value_type& value_handle ) {
+                  this->on_erase_callback_for_disk_cache( key, value_handle );
+                } )
   {
     set_up_file_cache_path( file_cache_path );
   }
@@ -103,15 +105,15 @@ public:
    * @details The destructor saves all cache entries to disk by invoking the onEraseCallback
    *          for each entry in the disk cache.
    */
-  ~JsonCache() 
+  ~JsonCache()
   {
     // Save all cache entries to disk (via onEraseCallback)
     on_final_clear = true;
-    if( debug_mode ) 
+    if( debug_mode )
     {
       // Debugging line to see the final clear operation
-      std::cout << "JsonCache::~JsonCache: Final clear operation, saving disk cache entries to " 
-        << my_file_cache_path << "cached.map" << std::endl;
+      std::cout << "JsonCache::~JsonCache: Final clear operation, saving disk cache entries to " << my_file_cache_path << "cached.map"
+                << std::endl;
     }
     std::cout << "JsonCache::~JsonCache: disk cache size: " << disk_cache.Size() << std::endl;
   }
@@ -125,10 +127,10 @@ public:
   {
     my_file_cache_path = file_cache_path;
     // Ensure the cache directory exists
-    if( my_file_cache_path.empty() ) 
+    if( my_file_cache_path.empty() )
     {
       my_file_cache_path = "cache/"; // Use forward slash for cross-platform compatibility
-      if( debug_mode ) 
+      if( debug_mode )
       {
         // Debugging line to see the cache path being used
         std::cout << "JsonCache::set_up_file_cache_path: " << my_file_cache_path << std::endl;
@@ -136,49 +138,49 @@ public:
         std::cout << "JsonCache::set_up_file_cache_path: Current working directory: " << std::filesystem::current_path() << std::endl;
       }
     }
-    if( !std::filesystem::is_directory( my_file_cache_path ) ) 
+    if( !std::filesystem::is_directory( my_file_cache_path ) )
     {
-      if( debug_mode ) 
+      if( debug_mode )
       {
         std::cout << "JsonCache::set_up_file_cache_path: file cache path does not exist: " << my_file_cache_path << std::endl;
         std::cout << "JsonCache::set_up_file_cache_path: Creating cache directory at " << my_file_cache_path << std::endl;
       }
-      if( !std::filesystem::create_directories( my_file_cache_path ) ) 
+      if( !std::filesystem::create_directories( my_file_cache_path ) )
       {
         std::cerr << "JsonCache::set_up_file_cache_path: Failed to create cache directory: " << my_file_cache_path << '\n';
       }
-    }    
-    if( !my_file_cache_path.empty() && my_file_cache_path.back() != '/' ) 
+    }
+    if( !my_file_cache_path.empty() && my_file_cache_path.back() != '/' )
     {
       my_file_cache_path += "/";
     }
-    if( std::ifstream( my_file_cache_path + "cached.map" ) ) 
+    if( std::ifstream( my_file_cache_path + "cached.map" ) )
     {
       std::ifstream file( my_file_cache_path + "cached.map" );
-      if( !file.is_open() ) 
+      if( !file.is_open() )
       {
-        std::cerr << "JsonCache::set_up_file_cache_path: Failed to open cached.map for reading: " 
-          << my_file_cache_path + "cached.map" << std::endl;
+        std::cerr << "JsonCache::set_up_file_cache_path: Failed to open cached.map for reading: " << my_file_cache_path + "cached.map"
+                  << std::endl;
         return;
       }
       std::string key;
-      int value;
-      if( debug_mode ) 
+      int         value;
+      if( debug_mode )
       {
-        std::cout << "JsonCache::set_up_file_cache_path: Loading previous disk cache contents from "
-          << my_file_cache_path + "cached.map" << std::endl;
+        std::cout << "JsonCache::set_up_file_cache_path: Loading previous disk cache contents from " << my_file_cache_path + "cached.map"
+                  << std::endl;
       }
-      while( file >> key >> value ) 
+      while( file >> key >> value )
       {
-        if( entry_count >= disk_cache_size ) 
+        if( entry_count >= disk_cache_size )
         {
           // Cache too small to hold previous contents
           break;
         }
-        if( debug_mode ) 
+        if( debug_mode )
         {
-          std::cout << "JsonCache::set_up_file_cache_path: Putting key = " << key << " with entry number = " << entry_count 
-            << " into disk cache." << std::endl;
+          std::cout << "JsonCache::set_up_file_cache_path: Putting key = " << key << " with entry number = " << entry_count
+                    << " into disk cache." << std::endl;
         }
         disk_cache.Put( key, value );
         entry_count++;
@@ -186,23 +188,22 @@ public:
       file.close();
       // Delete previous copy of the cached.map file if it exists
       std::remove( ( my_file_cache_path + "cached.map.backup" ).c_str() );
-      // Rename the current cached.map file to cached.map.backup as a backup      
-      if( std::rename( ( my_file_cache_path + "cached.map" ).c_str(), 
-        ( my_file_cache_path + "cached.map.backup" ).c_str() ) != 0 )
+      // Rename the current cached.map file to cached.map.backup as a backup
+      if( std::rename( ( my_file_cache_path + "cached.map" ).c_str(), ( my_file_cache_path + "cached.map.backup" ).c_str() ) != 0 )
       {
         std::cerr << "JsonCache::set_up_file_cache_path: Failed to rename cached.map to cached.map.backup." << std::endl;
       }
-    } 
-    else 
+    }
+    else
     {
-      if( debug_mode ) 
+      if( debug_mode )
       {
         // Debugging line to see that no previous cache was found
-        std::cout << "JsonCache::set_up_file_cache_path: JsonCache: No previous cache found, fresh start (file cache path: " << 
-          my_file_cache_path << ")." << std::endl;
+        std::cout << "JsonCache::set_up_file_cache_path: JsonCache: No previous cache found, fresh start (file cache path: "
+                  << my_file_cache_path << ")." << std::endl;
       }
     }
-    if( debug_mode ) 
+    if( debug_mode )
     {
       // Debugging line to see file_cache_path
       std::cout << "JsonCache::set_up_file_cache_path: Still using file cache path: " << my_file_cache_path << std::endl;
@@ -216,15 +217,15 @@ public:
   void
   put( const std::string& key, const nlohmann::json& value )
   {
-    if( is_active == false ) 
+    if( is_active == false )
     {
       std::cerr << "JsonCache::put: Cache is not active, cannot put item." << std::endl;
       return;
     }
     ram_cache.Put( key, value );
-    if( disk_cache.TryGet( key ).second ) 
+    if( disk_cache.TryGet( key ).second )
     {
-      if( debug_mode ) 
+      if( debug_mode )
       {
         // Debugging line to see the key being put into cache
         std::cout << "JsonCache::put: JSON data already exists in disk cache, skipping put operation." << std::endl;
@@ -232,48 +233,46 @@ public:
       return;
     }
     disk_cache.Put( key, entry_count );
-    if( debug_mode ) 
+    if( debug_mode )
     {
       // Debugging line to see the file_cache_path and entry_count
-      std::cout << "JsonCache::put: file_cache_path: " << my_file_cache_path << ", entry_count: " 
-        << entry_count << std::endl;
-      std::cout << "JsonCache::put: Saving entry to disk cache at " << my_file_cache_path
-        << "cache.entry_" << entry_count << ".json" << std::endl;
+      std::cout << "JsonCache::put: file_cache_path: " << my_file_cache_path << ", entry_count: " << entry_count << std::endl;
+      std::cout << "JsonCache::put: Saving entry to disk cache at " << my_file_cache_path << "cache.entry_" << entry_count << ".json"
+                << std::endl;
       std::cout << "JsonCache::put: Disk cache size: " << disk_cache.Size() << std::endl;
     }
-    JsonFileHelpers::save( value, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ ) 
-      + ".json", "JsonCache::put" );
+    JsonFileHelpers::save( value, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ ) + ".json", "JsonCache::put" );
   }
 
   /** @brief Try to get a JSON data entry from the cache
    * @param[in] key Unique key identifying the JSON data
    * @return A shared pointer to the JSON object (or nullptr if not found)
    */
-  lru_cache_t<std::string, nlohmann::json>::value_type 
-  try_get( const std::string& key ) 
+  lru_cache_t<std::string, nlohmann::json>::value_type
+  try_get( const std::string& key )
   {
-    if( is_active == false ) 
+    if( is_active == false )
     {
       std::cerr << "JsonCache::try_get: Cache is not active, cannot get item.\n";
       return nullptr;
     }
     // If the key is empty, return a nullptr
-    if( key.empty() ) 
+    if( key.empty() )
     {
       return nullptr;
     }
     // First, check the RAM cache
     std::pair<lru_cache_t<std::string, nlohmann::json>::value_type, bool> ram_pair = ram_cache.TryGet( key );
-    if( ram_pair.second ) 
+    if( ram_pair.second )
     {
       assert( ram_pair.first.get() != nullptr );
       return ram_pair.first;
     }
     // If not found in RAM cache, check the disk cache
     std::pair<lru_xcache_t<std::string, int>::value_type, bool> disk_pair = disk_cache.TryGet( key );
-    if( !disk_pair.second ) 
+    if( !disk_pair.second )
     { // Give up if not found in disk cache
-      if( debug_mode ) 
+      if( debug_mode )
       {
         // Debugging line to see that the key was not found in cache
         std::cout << "JsonCache::try_get: Key not found in cache: " << key << std::endl;
@@ -281,21 +280,21 @@ public:
         std::cout << "JsonCache::try_get: file_cache_path: " << my_file_cache_path << std::endl;
       }
       return nullptr;
-    } 
-    else 
+    }
+    else
     {
       assert( disk_pair.first.get() != nullptr );
       // If found in disk cache, load the value from the file
-      if( debug_mode ) 
+      if( debug_mode )
       {
-      // Debugging line to see the file_cache_path and entryCount
-        std::cout << "JsonCache::try_get: file_cache_path: " << my_file_cache_path
-          << ", loaded entryCount: " << *disk_pair.first << std::endl;
-        std::cout << "JsonCache::try_get: Saving entry to disk cache at "
-          << my_file_cache_path << "cache.entry_" << *disk_pair.first << ".json" << std::endl;
+        // Debugging line to see the file_cache_path and entryCount
+        std::cout << "JsonCache::try_get: file_cache_path: " << my_file_cache_path << ", loaded entryCount: " << *disk_pair.first
+                  << std::endl;
+        std::cout << "JsonCache::try_get: Saving entry to disk cache at " << my_file_cache_path << "cache.entry_" << *disk_pair.first
+                  << ".json" << std::endl;
       }
       // Load the JSON data from the file
-      std::string filename = my_file_cache_path + "cache.entry_" + std::to_string( *disk_pair.first ) + ".json";
+      std::string                     filename      = my_file_cache_path + "cache.entry_" + std::to_string( *disk_pair.first ) + ".json";
       std::shared_ptr<nlohmann::json> json_data_ptr = std::make_shared<nlohmann::json>();
       // Load the JSON data from the file
       JsonFileHelpers::load( filename, *json_data_ptr, "JsonCache::try_get" );
@@ -308,7 +307,7 @@ public:
   /** @brief Turn off the cache
    * @details When the cache is turned off, no cache operations will be performed.
    */
-  void 
+  void
   turn_off()
   {
     is_active = false;
@@ -322,7 +321,7 @@ public:
   /** @brief Turn on the cache
    * @details When the cache is turned on, cache operations will be performed.
    */
-  void 
+  void
   turn_on()
   {
     is_active = true;
@@ -334,22 +333,24 @@ public:
   }
 
   /** @brief Returns whether the cache is active */
-  inline const bool 
-  is_cache_active() const { return is_active; }
+  inline const bool
+  is_cache_active() const
+  {
+    return is_active;
+  }
 
   /** @brief set debug mode
    * @param[in] is_debug_mode Boolean flag to enable or disable debug mode
    * @details When debug mode is turned on, debugging messages will be sent to stdout.
    */
-  void 
+  void
   set_debug_mode( const bool& is_debug_mode )
   {
     debug_mode = is_debug_mode;
-    if( debug_mode ) 
+    if( debug_mode )
     {
-      std::cout << "JsonCache::set_debug_mode: debug mode is turned on, debugging messages will be sent to stdout." 
-        << std::endl;
-    } 
+      std::cout << "JsonCache::set_debug_mode: debug mode is turned on, debugging messages will be sent to stdout." << std::endl;
+    }
   }
 
 private:
@@ -358,9 +359,8 @@ private:
    * @param[in] key Unique key identifying the JSON data
    * @param[in] value_handle Shared pointer to the JSON object representing the JSON data
    */
-  void 
-  on_erase_callback_for_ram_cache( const std::string& key, 
-      const lru_cache_t<std::string, nlohmann::json>::value_type& value_handle ) 
+  void
+  on_erase_callback_for_ram_cache( const std::string& key, const lru_cache_t<std::string, nlohmann::json>::value_type& value_handle )
   {
     if( disk_cache.TryGet( key ).second || entry_count >= disk_cache_size )
     {
@@ -368,8 +368,7 @@ private:
       {
         // Debugging line to see the key being skipped for disk cache
         std::cout << "JsonCache::on_erase_callback_for_ram_cache: Disk cache full or JSON data already exists in disk cache, "
-        << "skipping put operation." 
-        << std::endl;
+                  << "skipping put operation." << std::endl;
       }
       return;
     }
@@ -378,20 +377,19 @@ private:
     if( debug_mode )
     {
       // Debugging line to see the file_cache_path and entryCount
-      std::cout << "JsonCache::on_erase_callback_for_ram_cache: Saving entry to disk cache at " << my_file_cache_path
-        << "cache.entry_" << entry_count << ".json" << std::endl;
+      std::cout << "JsonCache::on_erase_callback_for_ram_cache: Saving entry to disk cache at " << my_file_cache_path << "cache.entry_"
+                << entry_count << ".json" << std::endl;
     }
-    JsonFileHelpers::save( *value_handle, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ )
-      + ".json", "JsonCache::on_erase_callback_for_ram_cache" );
+    JsonFileHelpers::save( *value_handle, my_file_cache_path + "cache.entry_" + std::to_string( entry_count++ ) + ".json",
+                           "JsonCache::on_erase_callback_for_ram_cache" );
   }
 
   /** @brief Callback function invoked when an entry is evicted from the disk cache
    * @param[in] key Unique key identifying the JSON data
    * @param[in] value_handle Shared pointer to the integer representing the entry number
    */
-  void 
-  on_erase_callback_for_disk_cache( const std::string& key, 
-    const lru_cache_t<std::string, int>::value_type& value_handle )
+  void
+  on_erase_callback_for_disk_cache( const std::string& key, const lru_cache_t<std::string, int>::value_type& value_handle )
   {
     if( on_final_clear )
     {
@@ -408,11 +406,10 @@ private:
       {
         file << key << " " << *value_handle << "\n"; // Save the key-value pair
         file.close();
-      } 
+      }
       else
       {
-        std::cerr << "JsonCache::on_erase_callback_for_disk_cache: Failed to open file for saving cache entry: " 
-          << filename << std::endl;
+        std::cerr << "JsonCache::on_erase_callback_for_disk_cache: Failed to open file for saving cache entry: " << filename << std::endl;
       }
     }
     else
@@ -422,23 +419,23 @@ private:
       {
         // Debugging line to see the key being erased from disk cache
         std::cout << "JsonCache::on_erase_callback_for_disk_cache: Erasing cache entry for key: " << key << std::endl;
-        std::cout << "JsonCache::on_erase_callback_for_disk_cache: Removing entry from disk cache at " 
-          << my_file_cache_path << "cache.entry_" << *value_handle << ".json" << std::endl;
+        std::cout << "JsonCache::on_erase_callback_for_disk_cache: Removing entry from disk cache at " << my_file_cache_path
+                  << "cache.entry_" << *value_handle << ".json" << std::endl;
       }
       std::remove( ( my_file_cache_path + "cache.entry_" + std::to_string( *value_handle ) + ".json" ).c_str() );
       entry_count--;
     }
   }
 
-  std::string my_file_cache_path;
-  const size_t ram_cache_size;
-  const size_t disk_cache_size;
-  std::size_t entry_count;
-  bool on_final_clear;
-  bool is_active;
-  bool debug_mode;
+  std::string                              my_file_cache_path;
+  const size_t                             ram_cache_size;
+  const size_t                             disk_cache_size;
+  std::size_t                              entry_count;
+  bool                                     on_final_clear;
+  bool                                     is_active;
+  bool                                     debug_mode;
   lru_cache_t<std::string, nlohmann::json> ram_cache;
-  lru_xcache_t<std::string, int> disk_cache;
+  lru_xcache_t<std::string, int>           disk_cache;
 };
 
 } // namespace tridap

@@ -12,9 +12,10 @@
  ********************************************************************************/
 
 #pragma once
+#include <fstream>
 #include <iostream>
 #include <string>
-#include <fstream>
+
 #include <nlohmann/json.hpp>
 
 namespace adore
@@ -37,28 +38,27 @@ public:
    * @param[in] filename The name of the file to save the JSON data to
    * @param[in] context An optional string to provide (calling) context in error messages
    */
-  static void 
-  save( const nlohmann::json& json_data, const std::string& filename, 
-    const std::string& context = "" )
+  static void
+  save( const nlohmann::json& json_data, const std::string& filename, const std::string& context = "" )
   {
     std::ofstream file( filename );
     if( file.is_open() )
     {
-      try 
+      try
       {
         file << json_data;
       }
       catch( const std::exception& e )
       {
-        std::cerr << ( context.empty() ? "JsonFileHelpers::save" : context ) 
-          << ": Error writing JSON data to file " << filename << ": " << e.what() << std::endl;
+        std::cerr << ( context.empty() ? "JsonFileHelpers::save" : context ) << ": Error writing JSON data to file " << filename << ": "
+                  << e.what() << std::endl;
         throw std::runtime_error( "Error writing JSON data to file " + filename + ": " + e.what() );
-      }   
+      }
     }
     else
     {
-      std::cerr << ( context.empty() ? "JsonFileHelpers::save" : context ) 
-        << ": Failed to open JSON file for writing: " << filename << std::endl;
+      std::cerr << ( context.empty() ? "JsonFileHelpers::save" : context ) << ": Failed to open JSON file for writing: " << filename
+                << std::endl;
       throw std::runtime_error( "Failed to open JSON file for writing: " + filename );
     }
   }
@@ -68,26 +68,25 @@ public:
    * @param[out] json_data The JSON object to load the data into
    * @param[in] context An optional string to provide (calling) context in error messages
    */
-  static void 
-  load( const std::string& filename, nlohmann::json& json_data, 
-    const std::string& context = "" )
+  static void
+  load( const std::string& filename, nlohmann::json& json_data, const std::string& context = "" )
   {
     std::ifstream file( filename );
     if( file.is_open() )
     {
-      try 
+      try
       {
         json_data = nlohmann::json::parse( file );
         file.close();
       }
       catch( const nlohmann::json::parse_error& e )
       {
-        std::cerr << ( context.empty() ? "JsonFileHelpers::load" : context ) << ": JSON parse error in file " 
-          << filename << ": " << e.what() << std::endl;
-        throw std::runtime_error( "JSON parse error in file " + filename + ": " + e.what() ) ;
+        std::cerr << ( context.empty() ? "JsonFileHelpers::load" : context ) << ": JSON parse error in file " << filename << ": "
+                  << e.what() << std::endl;
+        throw std::runtime_error( "JSON parse error in file " + filename + ": " + e.what() );
       }
-    }  
-    else 
+    }
+    else
     {
       std::cerr << ( context.empty() ? "JsonFileHelpers::load" : context ) << ": Failed to open JSON file: " << filename << std::endl;
       throw std::runtime_error( "Failed to open JSON file: " + filename );

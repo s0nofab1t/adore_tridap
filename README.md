@@ -12,6 +12,8 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
   - A convenient C++ wrapper to libcurl's C API.
 - **Map Downloading and Parsing**:
   - A tool for downloading and parsing maps, including Road2Simulation (R2S) format support.
+- **Downloading of Weather Forecasts**:
+  - A tool for downloading weather forecasts (hourly forecasts, 48h). Uses the same sources as `adore/ros2_workspace/src/adore_interfaces/weather_service_interface` (DWD via Bright Sky, NOAA, Open-Meteo). As soon as available, a TRIDAP weather API will be added as a source.
 - **Nowcast Queries**:
   - A preliminary tool for querying a nowcast service (work in progress).
 
@@ -45,10 +47,25 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
 **File:** `helpers.hpp`
 - Implements three helper functions useful in test programs, including a function to extract the module name from the path of the executable, to modify a filename by replacing the last dot with an underscore and appending a new end with suffix, and to compare two files for identical content.
 
+### Environment Guard
+**File:** `env_guard.hpp`
+- An RAII helper for temporarily modifying environment variables—ideal for unit tests. Captures the initial state of an environment variable upon construction and automatically restores it when going out of scope (destruction).
+
+**Methods:**
+  - `EnvGuard(const char* v)` – Saves the current value of the environment variable `v`.
+  - `set(const std::string& value)` – Temporarily sets the variable to a new value.
+  - `clear()` – Temporarily unsets or clears the variable.
+
 ### Map Downloader
 **File:** `map_downloader.hpp`
 - Handles the download of map data from a Web Feature Service (WFS).
 - Includes support for parsing the Road2Simulation (R2S) format.
+
+### Weather Forecast Downloader
+**File:** `weather_forecast_downloader.hpp`
+- A tool for downloading weather forecasts (hourly forecasts, 48h).
+- Uses the same sources as `adore/ros2_workspace/src/adore_interfaces/weather_service_interface` (DWD via Bright Sky, NOAA, Open-Meteo).
+- Includes logging of the downloaded weather forecasts (see `forecast_logger.hpp`)
 
 ### Nowcast Queries
 **File:** `nowcast.hpp`

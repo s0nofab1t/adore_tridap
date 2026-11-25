@@ -12,6 +12,7 @@
  ********************************************************************************/
 
 #include "adore_tridap/config.hpp"
+
 #include "adore_tridap/json_file_helpers.hpp"
 
 namespace adore
@@ -20,19 +21,18 @@ namespace tridap
 {
 
 // Parameterized constructor that initializes the configuration from a JSON file
-Config::Config( const std::string& filename ) : 
+Config::Config( const std::string& filename ) :
   props( load_config( filename ) ),
-  server_url( props[ "url" ] ),
-  project_name( props[ "project_name" ] ),
-  target_srs( props[ "target_srs" ] ),
-  bbox( BoundingBox( props[ "bbox" ], target_srs ) ),
-  username( props[ "username" ] ),
-  password( props[ "password" ] )
-{
-}
+  server_url( props["url"] ),
+  project_name( props["project_name"] ),
+  target_srs( props["target_srs"] ),
+  bbox( BoundingBox( props["bbox"], target_srs ) ),
+  username( props["username"] ),
+  password( props["password"] )
+{}
 
 // Static delegatory method to load configuration from a JSON file and returns an nlohmann::json object
-nlohmann::json 
+nlohmann::json
 Config::load_config( const std::string& filename )
 {
   nlohmann::json config;

@@ -18,11 +18,10 @@ namespace adore
 namespace tridap
 {
 
-ConfigNowcast::ConfigNowcast( const std::string& filename ) : 
+ConfigNowcast::ConfigNowcast( const std::string& filename ) :
   Config( filename ),
-  layer_name_nowcast( props[ "nowcast" ] )
-{
-}
+  layer_name_nowcast( props["nowcast"] )
+{}
 
 } // namespace tridap
 } // namespace adore

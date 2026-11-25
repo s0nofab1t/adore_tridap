@@ -11,8 +11,10 @@
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
 
-#include <iostream>
 #include "adore_tridap/map_downloader.hpp"
+
+#include <iostream>
+
 #include "adore_tridap/json_file_helpers.hpp"
 
 namespace adore
@@ -21,9 +23,12 @@ namespace tridap
 {
 
 // Convenience constructor, using only a configuration object / file cache path string, and reasonable default values
-MapDownloader::MapDownloader( const ConfigMapDownloader& cfg, const std::string& file_cache_path ) 
-  : server_url( cfg.server_url ), project_name( cfg.project_name ), srs_name( cfg.target_srs ), 
-    bounding_box( cfg.bbox ), debug_mode( false )
+MapDownloader::MapDownloader( const ConfigMapDownloader& cfg, const std::string& file_cache_path ) :
+  server_url( cfg.server_url ),
+  project_name( cfg.project_name ),
+  srs_name( cfg.target_srs ),
+  bounding_box( cfg.bbox ),
+  debug_mode( false )
 {
   map_cache.set_debug_mode( debug_mode );
   map_cache.set_up_file_cache_path( file_cache_path );
@@ -35,11 +40,15 @@ MapDownloader::MapDownloader( const ConfigMapDownloader& cfg, const std::string&
 }
 
 // Parameterized constructor for MapDownloader
-MapDownloader::MapDownloader( const std::string& server_url, const std::string& username, 
-  const std::string& password, const std::string& project_name, const std::string& srs_name, 
-  const BoundingBox& bounding_box, const std::string& file_cache_path, const bool curl_global_init, 
-  const bool curl_global_cleanup, const bool debug_mode ) : server_url( server_url ), project_name( project_name ), 
-  srs_name( srs_name ), bounding_box( bounding_box ), debug_mode( debug_mode )
+MapDownloader::MapDownloader( const std::string& server_url, const std::string& username, const std::string& password,
+                              const std::string& project_name, const std::string& srs_name, const BoundingBox& bounding_box,
+                              const std::string& file_cache_path, const bool curl_global_init, const bool curl_global_cleanup,
+                              const bool debug_mode ) :
+  server_url( server_url ),
+  project_name( project_name ),
+  srs_name( srs_name ),
+  bounding_box( bounding_box ),
+  debug_mode( debug_mode )
 {
   map_cache.set_debug_mode( debug_mode );
   map_cache.set_up_file_cache_path( file_cache_path );
@@ -66,8 +75,8 @@ MapDownloader::download( const std::string& layer_name, const BoundingBox& bound
 
 // Downloads map data for a specific layer within a bounding box (flexible version)
 bool
-MapDownloader::download( const std::string& server_url, const std::string& project_name, 
-  const std::string& srs_name, const std::string& layer_name, const BoundingBox& bounding_box )
+MapDownloader::download( const std::string& server_url, const std::string& project_name, const std::string& srs_name,
+                         const std::string& layer_name, const BoundingBox& bounding_box )
 {
   return download_as_json( server_url, project_name, srs_name, layer_name, bounding_box );
 }
@@ -88,9 +97,8 @@ MapDownloader::download_as_json( const std::string& layer_name, const BoundingBo
 
 // Downloads map data as JSON (private flexible version)
 bool
-MapDownloader::download_as_json( const std::string& server_url, 
-  const std::string& project_name, const std::string& srs_name, const std::string& layer_name, 
-  const BoundingBox& bounding_box )
+MapDownloader::download_as_json( const std::string& server_url, const std::string& project_name, const std::string& srs_name,
+                                 const std::string& layer_name, const BoundingBox& bounding_box )
 {
   // Construct a unique key for the cache based on the request parameters (incl. bounding box and its CRS)
   std::string url_key = server_url + project_name + "/" + layer_name + "&" + bounding_box.to_string();
@@ -100,7 +108,7 @@ MapDownloader::download_as_json( const std::string& server_url,
   {
     // If the map is found in the cache, load it from there
     json_data = *cached_map;
-    if( debug_mode ) 
+    if( debug_mode )
     {
       // Debugging line to see the key being requested from cache
       std::cout << "MapDownloader::download_as_json: Map found in cache for key: " << url_key << std::endl;
@@ -112,13 +120,13 @@ MapDownloader::download_as_json( const std::string& server_url,
   }
   // Loading a map as JSON from a WFS (Web Feature Service) server
   // Using cURL to perform the HTTP request and retrieve the JSON data
-  if( curl_wrapper ) 
+  if( curl_wrapper )
   {
     assert( curl_wrapper->get_curl() != nullptr ); // by this point curl must be initialized
     // Set cURL options
-    std::string url = server_url + project_name + "/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=" 
-      + layer_name + "&outputFormat=application/json" + bounding_box.to_query_string() + "&srsName=" + srs_name;
-    if( debug_mode ) 
+    std::string url = server_url + project_name + "/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=" + layer_name
+                    + "&outputFormat=application/json" + bounding_box.to_query_string() + "&srsName=" + srs_name;
+    if( debug_mode )
     {
       // Debugging line to see the constructed URL
       std::cout << "MapDownloader::download_as_json: Constructed URL: " << url << std::endl;
@@ -131,7 +139,7 @@ MapDownloader::download_as_json( const std::string& server_url,
     parse_json(); // parse into member json_data
     // Put the map into the cache
     map_cache.put( url_key, json_data );
-    if( debug_mode ) 
+    if( debug_mode )
     {
       // Debugging line to see the key being saved to cache
       std::cout << "MapDownloader::download_as_json: Map put into cache for key: " << url_key << std::endl;
@@ -144,37 +152,37 @@ MapDownloader::download_as_json( const std::string& server_url,
 }
 
 // Unloads the map data from memory
-void 
+void
 MapDownloader::unload()
 {
   curl_wrapper->get_read_buffer().clear(); // Clear the read buffer
-  json_data.clear(); // Clear the JSON data as well
+  json_data.clear();                       // Clear the JSON data as well
 }
 
 // Unloads the map data from memory (more flexible version)
-void 
+void
 MapDownloader::unload( nlohmann::json& json_data )
 {
   curl_wrapper->get_read_buffer().clear(); // Clear the read buffer
-  json_data.clear(); // Clear the JSON data as well
+  json_data.clear();                       // Clear the JSON data as well
 }
 
 // Parses JSON data from the internal read buffer and populates the internal JSON data object
-void 
+void
 MapDownloader::parse_json()
 {
   parse_json( curl_wrapper->get_read_buffer(), json_data );
 }
 
 // Parses JSON data from a string and populates the internal JSON data object
-void 
+void
 MapDownloader::parse_json( const std::string& json_str )
 {
   parse_json( json_str, json_data );
 }
 
 // Parses JSON data from the internal read buffer and populates the provided JSON data object
-void 
+void
 MapDownloader::parse_json( nlohmann::json& json_data )
 {
   parse_json( curl_wrapper->get_read_buffer(), json_data );
@@ -182,40 +190,40 @@ MapDownloader::parse_json( nlohmann::json& json_data )
 
 // Parses JSON data from a string
 // Populates the provided json_data object with the parsed data
-void 
+void
 MapDownloader::parse_json( const std::string& json_str, nlohmann::json& json_data )
 {
   json_data = nlohmann::json::parse( json_str );
 }
 
 // Pretty prints the map data stored in json_data
-void 
+void
 MapDownloader::pretty_print()
 {
   pretty_print( json_data );
 }
 
 // Pretty prints the map data from a given JSON object
-void 
+void
 MapDownloader::pretty_print( const nlohmann::json& json_data )
 {
-    if( json_data.empty() )
-    {
-        std::cerr << "MapDownloader::pretty_print_map: No map data to pretty print." << std::endl;
-        return;
-    }
-    std::cout << json_data.dump( 4 ) << std::endl; // pretty print the json data
+  if( json_data.empty() )
+  {
+    std::cerr << "MapDownloader::pretty_print_map: No map data to pretty print." << std::endl;
+    return;
+  }
+  std::cout << json_data.dump( 4 ) << std::endl; // pretty print the json data
 }
 
 // Saves the map data stored in json_data to a file
-void 
+void
 MapDownloader::save( const std::string& filename )
 {
   save_json( filename );
 }
 
 // Saves the map data from a given JSON object to a file
-void 
+void
 MapDownloader::save( const nlohmann::json& json_data, const std::string& filename )
 {
   JsonFileHelpers::save( json_data, filename, "MapDownloader::save_map( json_data, filename )" );

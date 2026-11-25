@@ -13,8 +13,10 @@
 
 #pragma once
 #include <string>
-#include <nlohmann/json.hpp>
+
 #include "adore_tridap/bounding_box.hpp"
+
+#include <nlohmann/json.hpp>
 
 namespace adore
 {
@@ -22,19 +24,19 @@ namespace tridap
 {
 
 /**
- * @brief Class to handle the basic configuration required for a WFS access, stored in a JSON file 
+ * @brief Class to handle the basic configuration required for a WFS access, stored in a JSON file
  */
 class Config
 {
 public:
 
   const nlohmann::json props;
-  const std::string server_url;
-  const std::string project_name;
-  const std::string target_srs;
-  const BoundingBox bbox;
-  const std::string username;
-  const std::string password;
+  const std::string    server_url;
+  const std::string    project_name;
+  const std::string    target_srs;
+  const BoundingBox    bbox;
+  const std::string    username;
+  const std::string    password;
 
   /** @brief Parameterized constructor that initializes the configuration from a JSON file
    * @param[in] filename Path to the JSON file
@@ -44,8 +46,8 @@ public:
 protected:
 
   /** @brief Loads configuration from a JSON file and returns an nlohmann::json object
-   * @details This function reads a JSON file and returns an nlohmann::json object 
-   *          representing the key-value pairs of the configuration. It also prints out 
+   * @details This function reads a JSON file and returns an nlohmann::json object
+   *          representing the key-value pairs of the configuration. It also prints out
    *          the loaded configuration for verification.
    * @param[in] filename The path to the JSON file
    * @return An nlohmann::json object containing the loaded configuration

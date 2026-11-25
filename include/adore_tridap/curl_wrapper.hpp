@@ -12,10 +12,10 @@
  ********************************************************************************/
 
 #pragma once
-#include <string>
-#include <memory>
 #include <curl/curl.h>
 
+#include <memory>
+#include <string>
 
 namespace adore
 {
@@ -28,7 +28,8 @@ namespace tridap
  *           global initialization and cleanup of the cURL library if specified. The class provides
  *           methods to set common cURL options and a write callback for handling response data.
  */
-class CurlWrapper {
+class CurlWrapper
+{
 public:
 
   /** @brief Factory method to create a CurlWrapper instance
@@ -37,8 +38,8 @@ public:
    * @param[in] debug_mode If true, enables debug output
    * @return std::unique_ptr<CurlWrapper> A unique pointer to the created CurlWrapper instance
    */
-  static std::unique_ptr<CurlWrapper> make( const bool global_init = false, const bool global_cleanup = false, 
-    const bool debug_mode = false );
+  static std::unique_ptr<CurlWrapper> make( const bool global_init = false, const bool global_cleanup = false,
+                                            const bool debug_mode = false );
 
   /** @brief Destructor for CurlWrapper
    * @details Cleans up the cURL easy handle and performs global cleanup if specified.
@@ -57,15 +58,34 @@ public:
   /** @brief Sets general cURL options including authentication and write callback
    * @param[in] username The username for authentication
    * @param[in] password The password for authentication
+   * @param[in] timeout_s The timeout in seconds for the request
    * @return CURLcode indicating the result of setting options
    */
-  CURLcode set_general_options( const std::string& username, const std::string& password );
+  CURLcode set_general_options( const std::string& username, const std::string& password, const long timeout_s = 10L );
+
+  /** @brief Sets general cURL options like the write callback, assuming that no authentication is necessary
+   * @param[in] timeout_s The timeout in seconds for the request
+   * @return CURLcode indicating the result of setting options
+   */
+  CURLcode set_general_options( const long timeout_s = 10L );
+
+  /** @brief Sets timeout in seconds for the whole rquest
+   * @param[in] timeout_s The timeout in seconds for the request
+   * @return CURLcode indicating the result of setting timeout
+   */
+  CURLcode set_timeout( long timeout_s = 10L );
 
   /** @brief Sets the URL for the cURL request
    * @param[in] url The URL to set
    * @return CURLcode indicating the result of setting the URL
    */
   CURLcode set_url( const std::string& url );
+
+  /** @brief Gets the response code for the last cURL request
+   * @param[out] http_code The received HTTP code
+   * @return CURLcode indicating the result of getting the response code
+   */
+  CURLcode response_code( long& http_code );
 
   /** @brief Performs the cURL request
    * @return CURLcode indicating the result of the perform operation
@@ -78,20 +98,29 @@ public:
    */
   CURLcode download( const std::string& url );
 
-  // Getters
-  
-  inline std::string& get_read_buffer() { return read_buffer; }
-  inline CURL* get_curl() { return curl; }
+  // Public getters
+
+  inline std::string&
+  get_read_buffer()
+  {
+    return read_buffer;
+  }
+
+  inline CURL*
+  get_curl()
+  {
+    return curl;
+  }
 
 private:
 
   /** @brief Private constructor for CurlWrapper
    */
   explicit CurlWrapper( CURL* curl, const bool global_cleanup = false, const bool debug = false );
-  CURL* curl;
+  CURL*       curl;
   std::string read_buffer;
-  const bool global_cleanup;
-  const bool debug_mode;
+  const bool  global_cleanup;
+  const bool  debug_mode;
 };
 
 } // namespace tridap
