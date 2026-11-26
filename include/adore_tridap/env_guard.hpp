@@ -14,6 +14,11 @@
 #include <cstdlib>
 #include <string>
 
+namespace adore
+{
+namespace tridap
+{
+
 // Temporarily sets (or clears) an environment variable and restores it on destruction
 struct EnvGuard
 {
@@ -71,3 +76,6 @@ struct EnvGuard
     }
   }
 }; // end of EnvGuard
+
+} // namespace tridap
+} // namespace adore
