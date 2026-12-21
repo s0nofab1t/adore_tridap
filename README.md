@@ -6,7 +6,7 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
 ---
 
 ## Features
-- **Caching of downloaded or queried data**:
+- **Caching of downloaded or queried JSON data**:
   - A transparent, two-level RAM and disk cache helps to speed up server access, and may also help in situations without internet connection.
 - **Wrapper to libcurl, the well-known client-side URL transfer library**:
   - A convenient C++ wrapper to libcurl's C API.
@@ -14,6 +14,8 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
   - A tool for downloading and parsing maps, including Road2Simulation (R2S) format support.
 - **Downloading of Weather Forecasts**:
   - A tool for downloading weather forecasts (hourly forecasts, 48h). Uses the same sources as `adore/ros2_workspace/src/adore_interfaces/weather_service_interface` (DWD via Bright Sky, NOAA, Open-Meteo). As soon as available, a TRIDAP weather API will be added as a source.
+- **Downloading of Current Weather Data**:
+  - A tool for downloading current weather data. Uses the same sources as `adore/ros2_workspace/src/adore_interfaces/weather_service_interface` (DWD via Bright Sky, NOAA, Open-Meteo). As soon as available, a TRIDAP weather API will be added as a source.
 - **Nowcast Queries**:
   - A preliminary tool for querying a nowcast service (work in progress).
 
@@ -39,9 +41,9 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
 **File:** `json_cache.hpp`
 - Implements a two-level RAM and disk cache for caching of downloaded or queried JSON data. This helps to speed up server access, and may also help in situations without internet connection.
 
-### JSON File Helpers
-**File:** `json_file_helpers.hpp`
-- Implements a small tool for loading and saving JSON files.
+### JSON Helpers
+**File:** `json_helpers.hpp`
+- Implements a small tool for handling optional values and for loading and saving JSON files.
 
 ### Test Program Helpers
 **File:** `helpers.hpp`
@@ -66,6 +68,11 @@ The **TRIDAP Library** provides access to REST interfaces of the Transportation 
 - A tool for downloading weather forecasts (hourly forecasts, 48h).
 - Uses the same sources as `adore/ros2_workspace/src/adore_interfaces/weather_service_interface` (DWD via Bright Sky, NOAA, Open-Meteo).
 - Includes logging of the downloaded weather forecasts (see `forecast_logger.hpp`)
+
+### Current Weather Downloader
+**File:** `current_weather_downloader.hpp`
+- A tool for downloading current weather data.
+- Uses the same sources as the weather forecast downloader, i.e., same as `adore/ros2_workspace/src/adore_interfaces/weather_service_interface` (DWD via Bright Sky, NOAA, Open-Meteo).
 
 ### Nowcast Queries
 **File:** `nowcast.hpp`

@@ -10,7 +10,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
- 
+
 #pragma once
 
 #include <curl/curl.h>
@@ -18,10 +18,10 @@
 #include <memory>
 #include <string>
 
+#include "adore_tridap/config_weather_data_downloader.hpp"
 #include "adore_tridap/curl_wrapper.hpp"
-#include "adore_tridap/weather_forecast.hpp"
-#include "adore_tridap/config_weather_forecast_downloader.hpp"
 #include "adore_tridap/forecast_logger.hpp"
+#include "adore_tridap/weather_forecast.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -42,11 +42,11 @@ class WeatherForecastDownloader
 public:
 
   /** @brief Parameterized constructor #1: using a configuration object */
-  explicit WeatherForecastDownloader( const ConfigWeatherForecastDownloader& cfg );
+  explicit WeatherForecastDownloader( const ConfigWeatherDataDownloader& cfg );
   /** @brief Parameterized constructor #2: explicit curl global init/cleanup
    *         and debug flags. Use this from standalone test programs that let the internal curl
    *         wrapper initialize/cleanup cURL globally (pass true, true, true). */
-  WeatherForecastDownloader( const ConfigWeatherForecastDownloader& cfg, const bool curl_global_init = false,
+  WeatherForecastDownloader( const ConfigWeatherDataDownloader& cfg, const bool curl_global_init = false,
                              const bool curl_global_cleanup = false, const bool debug_mode = false );
   /** @brief Parameterized constructor #3: loading the configuration from a `..._config.json` file */
   explicit WeatherForecastDownloader( const std::string& config_path );
@@ -76,18 +76,18 @@ public:
    * @return true if the response was parsed successfully
    */
   bool parse_noaa( const std::string& raw_json, double latitude, double longitude );
-  /** @brief Parse a DWD (Bright Sky) response into the member JSON 
+  /** @brief Parse a DWD (Bright Sky) response into the member JSON
    * @param[in] raw_json Raw JSON body of the `forecastHourly` response
    * @param[in] latitude Latitude requested (used as the forecast location)
    * @param[in] longitude Longitude requested (used as the forecast location)
    * @return true if the response was parsed successfully
    */
   bool parse_dwd( const std::string& raw_json, double latitude, double longitude );
-  /** @brief Parse an Open-Meteo response into the member JSON 
+  /** @brief Parse an Open-Meteo response into the member JSON
    * @param[in] raw_json Raw JSON body of the `forecastHourly` response
    * @param[in] latitude Latitude requested (used as the forecast location)
    * @param[in] longitude Longitude requested (used as the forecast location)
-   * @return true if the response was parsed successfully   
+   * @return true if the response was parsed successfully
    */
   bool parse_open_meteo( const std::string& raw_json, double latitude, double longitude );
 
@@ -113,7 +113,7 @@ public:
     return json_data;
   }
 
-  inline const ConfigWeatherForecastDownloader&
+  inline const ConfigWeatherDataDownloader&
   get_config() const
   {
     return cfg;
@@ -145,9 +145,9 @@ private:
   static std::string open_meteo_url( double latitude, double longitude );
   /** @brief Fetches a URL via cURL, returning the response body in `out_body` */
   bool http_get( const std::string& url, std::string& out_body );
-  
+
   std::unique_ptr<ForecastLogger> logger;
-  ConfigWeatherForecastDownloader cfg;
+  ConfigWeatherDataDownloader     cfg;
   const bool                      debug_mode;
   std::unique_ptr<CurlWrapper>    curl_wrapper;
   nlohmann::json                  json_data;

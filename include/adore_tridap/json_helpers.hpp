@@ -12,8 +12,10 @@
  ********************************************************************************/
 
 #pragma once
+
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <string>
 
 #include <nlohmann/json.hpp>
@@ -22,6 +24,14 @@ namespace adore
 {
 namespace tridap
 {
+
+/** @brief Helper template for optional values */
+template<typename T>
+nlohmann::json
+to_json_value( const std::optional<T>& value )
+{
+  return value ? nlohmann::json( *value ) : nlohmann::json( nullptr );
+}
 
 /**
  * @brief Helper class for saving and loading JSON files. If a context string is provided,
@@ -93,6 +103,7 @@ public:
     }
   }
 };
+
 
 } // namespace tridap
 } // namespace adore

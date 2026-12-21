@@ -13,7 +13,7 @@
 
 #include "adore_tridap/config.hpp"
 
-#include "adore_tridap/json_file_helpers.hpp"
+#include "adore_tridap/json_helpers.hpp"
 
 namespace adore
 {

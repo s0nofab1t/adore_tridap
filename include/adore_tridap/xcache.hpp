@@ -13,12 +13,13 @@
 
 #pragma once
 #include <iostream>
+
 #include <caches/cache.hpp>
 
 namespace caches
 {
-  
-/** 
+
+/**
  * @brief XCache is a fixed sized cache that can be used with different policy types (e.g. LRU, FIFO, LFU).
  * @note This class e(x)tends the class fixed_sized_(cache) to provide a custom cache implementation
  * @tparam Key Type of a key (should be hashable)
@@ -27,18 +28,19 @@ namespace caches
  * @tparam HashMap Type of a hashmap to use for cache operations. Should have std::unordered_map
  *         compatible interface
  */
-template <typename Key, typename Value, template <typename> class Policy = NoCachePolicy,
-          typename HashMap = std::unordered_map<Key, WrappedValue<Value>>>
-class XCache : public caches::fixed_sized_cache<Key, Value, Policy, HashMap> 
+template<typename Key, typename Value, template<typename> class Policy = NoCachePolicy,
+         typename HashMap = std::unordered_map<Key, WrappedValue<Value>>>
+class XCache : public caches::fixed_sized_cache<Key, Value, Policy, HashMap>
 {
 public:
+
   using base_type = caches::fixed_sized_cache<Key, Value, Policy, HashMap>;
-  using typename base_type::map_type;
-  using typename base_type::value_type;
-  using typename base_type::iterator;
   using typename base_type::const_iterator;
-  using typename base_type::operation_guard;
+  using typename base_type::iterator;
+  using typename base_type::map_type;
   using typename base_type::on_erase_cb;
+  using typename base_type::operation_guard;
+  using typename base_type::value_type;
 
   /** @brief XCache constructor
    * @throw std::invalid_argument
@@ -46,12 +48,12 @@ public:
    * @param[in] policy Cache policy to use
    * @param[in] on_erase on_erase_cb function to be called when cache's element get erased
    */
-  explicit 
-  XCache( size_t max_size, const Policy<Key>& policy = Policy<Key>{},
-                   on_erase_cb on_erase = []( const Key &, const value_type & ) {}, 
-                   const bool debug = false
-                 )
-      : base_type( max_size, policy, on_erase ), debug_mode( debug ) {}
+  explicit XCache(
+    size_t max_size, const Policy<Key>& policy = Policy<Key>{}, on_erase_cb on_erase = []( const Key&, const value_type& ) {},
+    const bool debug = false ) :
+    base_type( max_size, policy, on_erase ),
+    debug_mode( debug )
+  {}
 
   /** @brief XCache destructor
    */
@@ -70,11 +72,11 @@ public:
     }
   }
 
-  /** @brief Erase all elements in the cache 
+  /** @brief Erase all elements in the cache
    * @details This method erases all elements in the cache and thereby calls the on_erase_callback
    *          for each element.
    */
-  void 
+  void
   clear()
   {
     // Collect iterators to all elements in the cache
@@ -86,18 +88,18 @@ public:
     // Sort the iterators to the elements in the order they were added to the cache (oldest first)
     // This ensures that the order of entries in cached.map stays the same if no new entries have been added
     // (see json_cache.hpp)
-    std::sort( elems.begin(), elems.end(), []( const_iterator a, const_iterator b )
-                                           {
-                                             return *a->second < *b->second; // Ascending order based on value
-                                           } );
+    std::sort( elems.begin(), elems.end(), []( const_iterator a, const_iterator b ) {
+      return *a->second < *b->second; // Ascending order based on value
+    } );
 
     operation_guard lock{ safe_op };
-    for( const_iterator elem : elems ) {
+    for( const_iterator elem : elems )
+    {
       if( debug_mode )
       {
         std::cout << "XCache::clear: Erasing element with key: " << elem->first << std::endl;
       }
-      base_type::Erase( elem ); 
+      base_type::Erase( elem );
       if( debug_mode )
       {
         std::cout << "XCache::clear: Erased element." << std::endl;
@@ -106,10 +108,11 @@ public:
 
     elems.clear();
   }
-private: 
+
+private:
 
   mutable std::mutex safe_op;
-  const bool debug_mode;
+  const bool         debug_mode;
 };
 
 } // namespace caches

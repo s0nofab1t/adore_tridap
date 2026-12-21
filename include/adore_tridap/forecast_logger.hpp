@@ -1,29 +1,31 @@
 /********************************************************************************
-* Copyright (c) 2026 Contributors to the Eclipse Foundation
-*
-* See the NOTICE file(s) distributed with this work for additional
-* information regarding copyright ownership.
-*
-* This program and the accompanying materials are made available under the
-* terms of the Eclipse Public License 2.0 which is available at
-* https://www.eclipse.org/legal/epl-2.0
-*
-* SPDX-License-Identifier: EPL-2.0
-********************************************************************************/
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation
+ *
+ * See the NOTICE file(s) distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ ********************************************************************************/
 
 #pragma once
 #include <cstddef>
 #include <filesystem>
 #include <mutex>
 #include <string>
-#include <nlohmann/json.hpp>
+
 #include "adore_tridap/weather_forecast.hpp"
+
+#include <nlohmann/json.hpp>
 
 namespace adore
 {
 namespace tridap
 {
-	
+
 /**
  * @brief Class to write weather forecasts as human-readable log files
  * @details Mirrors `weather_service_interface.forecast_logger.ForecastLogger`. Forecasts are serialized
@@ -37,6 +39,7 @@ namespace tridap
 class ForecastLogger
 {
 public:
+
   /** Parameterized constructor
    * @param[in] enabled Whether logging is active (false => a no-op)
    * @param[in] max_files Maximum number of kept log files (defaults to 100, like the Python service)
@@ -57,23 +60,43 @@ public:
   void prune() const;
 
   // Public getters
-  
-  inline const std::filesystem::path& get_log_dir() const { return log_dir; }
-  inline const std::string&         get_file_name_prefix() const { return file_name_prefix; }
-  inline const bool                         get_enabled() const { return enabled; }
-  inline const std::size_t                  get_max_files() const { return max_files; }
+
+  inline const std::filesystem::path&
+  get_log_dir() const
+  {
+    return log_dir;
+  }
+
+  inline const std::string&
+  get_file_name_prefix() const
+  {
+    return file_name_prefix;
+  }
+
+  inline const bool
+  get_enabled() const
+  {
+    return enabled;
+  }
+
+  inline const std::size_t
+  get_max_files() const
+  {
+    return max_files;
+  }
 
 private:
+
   /** @brief Resolves the directory to save the log files (containing downloaded weather reports) */
   static std::filesystem::path resolve_log_dir();
   /** @brief Write the JSON content into the file given by the path in an atomic manner */
   void write_atomic( const std::string& path, const nlohmann::json& content ) const;
-  
-  bool                       enabled;
-  std::size_t                max_files;
-  std::string                file_name_prefix;
-  std::filesystem::path      log_dir;
-  mutable std::mutex         mutex;
+
+  bool                  enabled;
+  std::size_t           max_files;
+  std::string           file_name_prefix;
+  std::filesystem::path log_dir;
+  mutable std::mutex    mutex;
 };
 
 } // namespace tridap

@@ -10,12 +10,14 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
- 
+
 #pragma once
 
 #include <map>
 #include <string>
 #include <vector>
+
+#include <adore_tridap/wmo_code.hpp>
 
 #include <nlohmann/json.hpp>
 
@@ -63,47 +65,6 @@ struct WeatherForecast
   std::string              timezone;
   std::vector<HourlyEntry> hourly;
 };
-
-/**
- * @brief Human-readable description for a WMO weather code
- * @details Mirrors `WeatherForecast.weather_code_description` from the Python source
- */
-inline std::string
-weather_code_description( int code )
-{
-  static const std::map<int, std::string> wmo_codes = {
-    {  0,                     "Clear sky" },
-    {  1,                  "Mainly clear" },
-    {  2,                 "Partly cloudy" },
-    {  3,                      "Overcast" },
-    { 45,                           "Fog" },
-    { 48,           "Depositing rime fog" },
-    { 51,                 "Light drizzle" },
-    { 53,              "Moderate drizzle" },
-    { 55,                 "Dense drizzle" },
-    { 61,                   "Slight rain" },
-    { 63,                 "Moderate rain" },
-    { 65,                    "Heavy rain" },
-    { 71,                   "Slight snow" },
-    { 73,                 "Moderate snow" },
-    { 75,                    "Heavy snow" },
-    { 77,                   "Snow grains" },
-    { 80,                "Slight showers" },
-    { 81,              "Moderate showers" },
-    { 82,               "Violent showers" },
-    { 85,           "Slight snow showers" },
-    { 86,            "Heavy snow showers" },
-    { 95,                  "Thunderstorm" },
-    { 96, "Thunderstorm with slight hail" },
-    { 99,  "Thunderstorm with heavy hail" },
-  };
-  const auto it = wmo_codes.find( code );
-  if( it != wmo_codes.end() )
-  {
-    return it->second;
-  }
-  return "Unknown (" + std::to_string( code ) + ")";
-}
 
 /**
  * @brief Serialize a WeatherForecast to JSON

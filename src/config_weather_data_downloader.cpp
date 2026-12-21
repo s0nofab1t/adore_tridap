@@ -11,11 +11,11 @@
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
 
-#include "adore_tridap/config_weather_forecast_downloader.hpp"
+#include "adore_tridap/config_weather_data_downloader.hpp"
 
 #include <algorithm>
 
-#include "adore_tridap/json_file_helpers.hpp"
+#include "adore_tridap/json_helpers.hpp"
 
 namespace adore
 {
@@ -23,11 +23,11 @@ namespace tridap
 {
 
 // Parameterized constructor
-ConfigWeatherForecastDownloader::ConfigWeatherForecastDownloader( const std::string& config_path ) :
+ConfigWeatherDataDownloader::ConfigWeatherDataDownloader( const std::string& config_path ) :
   config_path( config_path )
 {
   nlohmann::json data;
-  JsonFileHelpers::load( config_path, data, "ConfigWeatherForecastDownloader::load(" + config_path + ")" );
+  JsonFileHelpers::load( config_path, data, "ConfigWeatherDataDownloader::load(" + config_path + ")" );
   const auto& sources_json = data.value( "sources", nlohmann::json::object() );
   for( auto it = sources_json.begin(); it != sources_json.end(); ++it )
   {
@@ -44,7 +44,7 @@ ConfigWeatherForecastDownloader::ConfigWeatherForecastDownloader( const std::str
 
 // Build the ordered source chain for this configuration
 std::vector<std::pair<std::string, WeatherSourceConfig>>
-ConfigWeatherForecastDownloader::build_source_chain() const
+ConfigWeatherDataDownloader::build_source_chain() const
 {
   static const std::vector<std::string>                    kKnownSources = { "noaa", "dwd", "open_meteo" };
   std::vector<std::pair<std::string, WeatherSourceConfig>> chain;

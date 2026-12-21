@@ -18,7 +18,7 @@
 #include <iostream>
 #include <string>
 
-#include "adore_tridap/json_file_helpers.hpp"
+#include "adore_tridap/json_helpers.hpp"
 #include "adore_tridap/xcache.hpp"
 
 #include "caches/lru_cache_policy.hpp"

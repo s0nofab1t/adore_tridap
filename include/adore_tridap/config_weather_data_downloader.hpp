@@ -10,6 +10,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
+
 #pragma once
 
 #include <map>
@@ -46,21 +47,30 @@ struct WeatherSourceConfig
  *     "logging":      { "enabled": false }
  *   }
  */
-class ConfigWeatherForecastDownloader
+class ConfigWeatherDataDownloader
 {
 public:
 
   /** @brief Default constructor */
-  ConfigWeatherForecastDownloader() = default;
+  ConfigWeatherDataDownloader() = default;
   /** @brief Parameterized constructor
    * @param[in] config_path The path to the configuration file
    */
-  explicit ConfigWeatherForecastDownloader( const std::string& config_path );
-  
+  explicit ConfigWeatherDataDownloader( const std::string& config_path );
+
   // Public getters
-  
-  inline const bool get_logging_enabled() const { return logging_enabled; }
-  inline const std::size_t get_logging_max_files() const { return logging_max_files; }
+
+  inline const bool
+  get_logging_enabled() const
+  {
+    return logging_enabled;
+  }
+
+  inline const std::size_t
+  get_logging_max_files() const
+  {
+    return logging_max_files;
+  }
 
   inline const std::string&
   get_config_path() const
@@ -89,7 +99,7 @@ private:
 
   std::string                                config_path;
   std::map<std::string, WeatherSourceConfig> sources;
-  bool                                       logging_enabled = true;
+  bool                                       logging_enabled   = true;
   std::size_t                                logging_max_files = 100;
 };
 

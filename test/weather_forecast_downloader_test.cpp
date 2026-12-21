@@ -10,7 +10,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  ********************************************************************************/
- 
+
 #include "adore_tridap/weather_forecast_downloader.hpp"
 
 #include <gtest/gtest.h>
@@ -20,10 +20,11 @@
 #include <utility>
 #include <vector>
 
+#include "adore_tridap/config_weather_data_downloader.hpp"
 #include "adore_tridap/weather_forecast.hpp"
-#include "adore_tridap/config_weather_forecast_downloader.hpp"
 
 #include <nlohmann/json.hpp>
+
 
 #ifndef ADORE_TRIDAP_TEST_DATA_DIR
   // Fallback – will be overridden from CMake for real tests.
@@ -365,8 +366,8 @@ TEST_F( WeatherForecastDownloaderTest, source_chain_respects_priority )
 	"logging":      { "enabled": false }
   })JSON" ) );
 
-  ConfigWeatherForecastDownloader cfg( path );
-  std::vector<std::string>        order;
+  ConfigWeatherDataDownloader cfg( path );
+  std::vector<std::string>    order;
   for( const auto& [name, wscfg] : cfg.build_source_chain() )
   {
     order.push_back( name );
@@ -387,8 +388,8 @@ TEST_F( WeatherForecastDownloaderTest, source_chain_skips_disabled )
 	"logging":      { "enabled": false }
   })JSON" ) );
 
-  ConfigWeatherForecastDownloader cfg( path );
-  std::vector<std::string>        order;
+  ConfigWeatherDataDownloader cfg( path );
+  std::vector<std::string>    order;
   for( const auto& [name, wscfg] : cfg.build_source_chain() )
   {
     order.push_back( name );
@@ -408,8 +409,8 @@ TEST_F( WeatherForecastDownloaderTest, source_chain_defaults_applied )
 	"logging":      { "enabled": false }
   })JSON" ) );
 
-  ConfigWeatherForecastDownloader cfg( path );
-  std::vector<std::string>        order;
+  ConfigWeatherDataDownloader cfg( path );
+  std::vector<std::string>    order;
   for( const auto& [name, wsfg] : cfg.build_source_chain() )
   {
     order.push_back( name );
@@ -431,8 +432,8 @@ TEST_F( WeatherForecastDownloaderTest, source_chain_ties_keep_registry_order )
 	"logging":      { "enabled": false }
   })JSON" ) );
 
-  ConfigWeatherForecastDownloader cfg( path );
-  std::vector<std::string>        order;
+  ConfigWeatherDataDownloader cfg( path );
+  std::vector<std::string>    order;
   for( const auto& [name, wscfg] : cfg.build_source_chain() )
   {
     order.push_back( name );
@@ -453,7 +454,7 @@ TEST_F( WeatherForecastDownloaderTest, config_loads_from_file )
 	"logging":      { "enabled": false }
   })JSON" ) );
 
-  ConfigWeatherForecastDownloader cfg( path );
+  ConfigWeatherDataDownloader cfg( path );
   EXPECT_EQ( cfg.get_config_path(), path );
 
   const std::map<std::string, WeatherSourceConfig>& sources = cfg.get_sources();

@@ -23,7 +23,7 @@
 #include <iostream>
 #include <sstream>
 
-#include "adore_tridap/json_file_helpers.hpp"
+#include "adore_tridap/json_helpers.hpp"
 
 namespace adore
 {
@@ -31,6 +31,7 @@ namespace tridap
 {
 namespace
 {
+
 // Converts a std::time_t to an ISO-8601 UTC string of the form "YYYY-MM-DDTHH:MM:SS"
 std::string
 iso_utc( const std::time_t time )
@@ -70,10 +71,11 @@ round_one( double value )
 {
   return std::round( value * 10.0 ) / 10.0;
 }
-} // end of namespace
+
+} // namespace
 
 // Parameterized constructor #1: using a configuration object
-WeatherForecastDownloader::WeatherForecastDownloader( const ConfigWeatherForecastDownloader& cfg ) :
+WeatherForecastDownloader::WeatherForecastDownloader( const ConfigWeatherDataDownloader& cfg ) :
   cfg( cfg ),
   debug_mode( false ),
   logger( std::make_unique<ForecastLogger>( cfg.get_logging_enabled(), cfg.get_logging_max_files() ) )
@@ -89,7 +91,7 @@ WeatherForecastDownloader::WeatherForecastDownloader( const ConfigWeatherForecas
 // Parameterized constructor #2: explicit curl global init/cleanup
 // and debug flags. Use this from standalone test programs that let the internal curl
 // wrapper initialize/cleanup cURL globally (pass true, true, true).
-WeatherForecastDownloader::WeatherForecastDownloader( const ConfigWeatherForecastDownloader& cfg, const bool curl_global_init,
+WeatherForecastDownloader::WeatherForecastDownloader( const ConfigWeatherDataDownloader& cfg, const bool curl_global_init,
                                                       const bool curl_global_cleanup, const bool debug_mode ) :
   cfg( cfg ),
   debug_mode( debug_mode ),
@@ -548,7 +550,7 @@ WeatherForecastDownloader::fetch_noaa( double latitude, double longitude )
     }
 
     if( http_code == 200 ) // HTTP OK
-    { 
+    {
       try
       {
         points = nlohmann::json::parse( points_body );

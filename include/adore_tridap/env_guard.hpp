@@ -36,18 +36,24 @@ struct EnvGuard
     }
   }
 
-  void
-  set( const std::string& value )
+  // No copying or moving
+  EnvGuard( const EnvGuard& )            = delete;
+  EnvGuard& operator=( const EnvGuard& ) = delete;
+  EnvGuard( EnvGuard&& )                 = delete;
+  EnvGuard& operator=( EnvGuard&& )      = delete;
+
+  static void
+  set_env( const char* var, const char* value )
   {
 #ifdef _WIN32
-    _putenv_s( var, value.c_str() );
+    _putenv_s( var, value );
 #else
-    ::setenv( var, value.c_str(), 1 );
+    ::setenv( var, value, 1 );
 #endif
   }
 
-  void
-  clear()
+  static void
+  unset_env( const char* var )
   {
 #ifdef _WIN32
     _putenv_s( var, "" );
@@ -56,24 +62,24 @@ struct EnvGuard
 #endif
   }
 
+  void
+  set( const std::string& value )
+  {
+    set_env( var, value.c_str() );
+  }
+
+  void
+  clear()
+  {
+    unset_env( var );
+  }
+
   ~EnvGuard()
   {
     if( had )
-    {
-#ifdef _WIN32
-      _putenv_s( var, saved.c_str() );
-#else
-      ::setenv( var, saved.c_str(), 1 );
-#endif
-    }
+      set_env( var, saved.c_str() );
     else
-    {
-#ifdef _WIN32
-      _putenv_s( var, "" );
-#else
-      ::unsetenv( var );
-#endif
-    }
+      unset_env( var );
   }
 }; // end of EnvGuard
 
