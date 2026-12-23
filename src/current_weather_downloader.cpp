@@ -264,11 +264,11 @@ noaa_apparent_temperature( const nlohmann::json& p, std::optional<double> temper
   }
 
   const auto& rh_obj = member( p, "relativeHumidity" );
-  if( temp_c >= 26.67 && prop_exists_nonnull( rh_obj ) )
+  if( temp_c >= 26.6667 && prop_exists_nonnull( rh_obj ) )
   {
     const auto rh = prop_value( rh_obj );
 
-    if( rh )
+    if( rh && *rh >= 40.0 ) // >= 40.0 for NWS-compliance
     {
       return heat_index( temp_c, *rh );
     }
@@ -387,20 +387,6 @@ precipitation_rate_mm_h( const nlohmann::json& p )
       return std::max( 0.0, *mm * scale[i] );
     }
   }
-
-  // // 3. Legacy: { "precipitation": { "rate": X } }
-  // // Assumed to already be expressed in mm/h
-  // const nlohmann::json& precip = member( p, "precipitation" );
-
-  // if( precip.is_object() && precip.contains( "rate" ) && precip["rate"].is_number() )
-  // {
-  //   const double rate = precip["rate"].get<double>();
-
-  //   if( std::isfinite( rate ) )
-  //   {
-  //     return std::max( 0.0, rate );
-  //   }
-  // }
 
   return std::nullopt;
 }

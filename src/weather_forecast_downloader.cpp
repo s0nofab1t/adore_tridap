@@ -142,10 +142,6 @@ WeatherForecastDownloader::download( double latitude, double longitude )
       {
         std::cout << "WeatherForecastDownloader::download: Forecast obtained from '" << source_name << "'." << std::endl;
       }
-      if( download_from( source_name, latitude, longitude ) )
-      {
-        return true;
-      }
       return true;
     }
   }
@@ -202,7 +198,7 @@ WeatherForecastDownloader::download_from( const std::string& source, double lati
   {
     // Debugging line to see the JSON data being pretty printed
     std::cout << "WeatherForecastDownloader::download_from: Pretty printing json data." << std::endl;
-    if( json_data.empty() )
+    if( !ret || json_data.empty() )
     {
       std::cerr << "WeatherForecastDownloader::download_from: No forecast data to pretty print." << std::endl;
       return false; // Return false if there is no data to pretty print
@@ -211,7 +207,7 @@ WeatherForecastDownloader::download_from( const std::string& source, double lati
   }
   if( ret && !json_data.empty() )
   {
-    logger->log_json( json_data ); // json_data hat nach parse "source" + "fetch_time_unix"
+    logger->log_json( json_data ); // json_data has "source" + "fetch_time_unix" after parse
   }
   return ret;
 }
